@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Receipt assistant demo</title>
+<meta name="claude:search" content="Interactive demo site for a generative AI course project that turns Taiwanese e-invoice receipt photos into bookkeeping records with a multimodal LLM and QR code decoding. Browse 71 test receipts and compare the model's extraction with hand-labeled answers, see prompt and QR experiments as bar charts, and read Chinese questions translated to SQL. Deep navy page with sky blue and pink accents, like a project showcase or results dashboard.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+:root{color-scheme:light dark;--sea:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;--bg:light-dark(#f4f7fb,#06182b);--card:light-dark(#ffffff,#0e2a47);--ink:light-dark(#0a2540,#e8f1fa);--mute:light-dark(#4d6480,#9db4cc);--line:light-dark(#d9e3ee,#1f3d5e);--ok:light-dark(#0b7a55,#5fe0a8);--bad:light-dark(#c8264e,#ff8aa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:300;letter-spacing:-.01em}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:300;margin-bottom:8px}
+h3{font-size:19px;font-weight:600}
+p{margin:0}
+.lead{color:var(--mute);max-width:66ch;margin-top:10px}
+.hero{background:var(--sea);color:#e8f1fa;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(32px,5vw,64px))}
+.hero .lead{color:#b9d3ea}
+.hero b{color:var(--sky);font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:28px}
+.fig{border-top:1px solid #2b4d72;padding-top:12px}
+.fig strong{display:block;font-size:clamp(30px,4vw,44px);font-weight:300;color:#fff}
+.fig span{color:#b9d3ea;font-size:14px}
+.fig.hot strong{color:var(--pink)}
+.who{margin-top:28px;color:#8fb1d1;font-size:14px}
+/* demo */
+.demo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(16px,3vw,36px);margin-top:24px}
+@media(max-width:820px){.demo{grid-template-columns:minmax(0,1fr)}}
+.photo{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;place-items:center;min-height:320px;max-height:640px}
+.photo img{width:100%;height:100%;max-height:640px;object-fit:contain;display:block}
+.photo .none{padding:24px;color:var(--mute);text-align:center}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,28px)}
+.ptop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.badge{display:inline-block;font-size:13px;padding:4px 10px;border-radius:99px;background:light-dark(#e3f3ff,#123a5e);color:light-dark(#0b4f86,#8fd3ff)}
+.badge.llm{background:light-dark(#fde9ef,#3a1a2a);color:light-dark(#a3153f,#ff9ab6)}
+.nav{display:flex;gap:8px;align-items:center}
+button{font:inherit;cursor:pointer;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button:hover{border-color:var(--sky)}
+button:focus-visible,.thumb:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.tw{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:13px}
+td.r{white-space:nowrap}
+.y{color:var(--ok);font-weight:700}.n{color:var(--bad);font-weight:700}.s{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;padding:4px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 12px;margin-top:18px}
+.thumb{flex:none;scroll-snap-align:start;width:86px;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;background:var(--card);min-height:0}
+.thumb img{width:86px;height:120px;object-fit:cover;display:block}
+.thumb .ph{width:86px;height:120px;display:grid;place-items:center;font-size:12px;color:var(--mute);padding:6px}
+.thumb.on{border-color:var(--pink)}
+.thumb .dot{display:block;height:5px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.filters button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+/* pipeline */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.step i{font-style:normal;color:var(--pink);font-weight:700;font-size:14px}
+.step p{color:var(--mute);font-size:15px;margin-top:6px}
+/* bars */
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:22px}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) 92px;gap:10px;align-items:center;margin-top:10px;font-size:14px}
+.track{height:14px;background:var(--bg);border-radius:7px;overflow:hidden}
+.bar{height:100%;background:var(--sky);border-radius:7px}
+.bar.pk{background:var(--pink)}
+.row .v{text-align:right;white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--sky)}
+.legend span.pk::before{background:var(--pink)}
+.take{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.take div{border-left:3px solid var(--pink);padding-left:14px}
+.take p{color:var(--mute);font-size:15px;margin-top:4px}
+/* nlq */
+.qs{display:grid;gap:10px;margin-top:22px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary b{margin-left:auto;font-size:13px}
+pre{overflow-x:auto;margin:12px 0 0;padding:12px;background:var(--bg);border-radius:8px;font-size:13px}
+code{overflow-wrap:anywhere}
+.errs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}
+.err{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.err p{color:var(--mute);font-size:15px;margin-top:6px}
+footer{background:var(--sea);color:#b9d3ea;font-size:14px}
+footer p+p{margin-top:6px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <h1>A receipt photo becomes a bookkeeping record in about 5 seconds</h1>
+    <p class="lead">A multimodal LLM (Gemini) reads Taiwanese e-invoice photos, the e-invoice QR code supplies exact fields when it can be decoded, and the results go into a database you can chart and question in Chinese. No model was trained; 71 hand-labeled receipts were used only for evaluation.</p>
+    <div class="figs" id="figs"></div>
+    <p class="who">羅宏鈞 · 1123506 · Generative AI final project</p>
+  </div>
+</header>
+
+<main>
+<section class="band" id="demo">
+  <div class="wrap">
+    <h2>Try it on the test receipts</h2>
+    <p class="lead">Pick a receipt to see what the system extracted next to the hand-labeled answer. These are saved results from a real run (QR + LLM, tw_einvoice prompt), so the demo works offline and without an API key.</p>
+    <div class="filters" role="group" aria-label="Filter receipts">
+      <button type="button" data-f="all" aria-pressed="true">All 71</button>
+      <button type="button" data-f="qr" aria-pressed="false">QR decoded</button>
+      <button type="button" data-f="err" aria-pressed="false">Has an error</button>
+    </div>
+    <div class="strip" id="strip" aria-label="Receipts"></div>
+    <div class="demo">
+      <div class="photo" id="photo"></div>
+      <div class="panel" id="panel"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:light-dark(#e9f1f9,#0a2036)">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><i>1</i><h3>Photo</h3><p>Upload one or many receipt photos; they are shrunk to 1600 px first.</p></div>
+      <div class="step"><i>2</i><h3>QR decode</h3><p>The e-invoice QR code gives invoice no., date, total and items in about 0.09 s, when readable.</p></div>
+      <div class="step"><i>3</i><h3>LLM extraction</h3><p>Gemini returns JSON for store, date, total, items and category; QR fields override it.</p></div>
+      <div class="step"><i>4</i><h3>Database</h3><p>Checked records go into SQLite, with a duplicate-invoice warning.</p></div>
+      <div class="step"><i>5</i><h3>Insight</h3><p>Charts, an LLM-written monthly summary, and Chinese questions turned into SQL.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="results">
+  <div class="wrap">
+    <h2>Prompt design matters more than anything else</h2>
+    <p class="lead">Three prompts, each run 3 times on all 71 receipts with gemini-3.5-flash-lite. Bars show the mean; ± is the spread between runs.</p>
+    <div class="charts" id="charts"></div>
+    <div class="take">
+      <div><h3>Format rules</h3><p>An explicit YYYY-MM-DD rule lifts date accuracy from about 53% to about 97%.</p></div>
+      <div><h3>Repeat your runs</h3><p>Single runs exaggerated differences: category accuracy for tw_einvoice moved by ±5.6 points between runs.</p></div>
+      <div><h3>QR code is exact</h3><p>When the QR was readable, date, total and invoice no. were always right; the only misses came from one server error. Item names lift category accuracy to about 98%.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:light-dark(#e9f1f9,#0a2036)">
+  <div class="wrap">
+    <h2>Ask your spending in Chinese</h2>
+    <p class="lead" id="nlqlead"></p>
+    <div class="qs" id="qs"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Where it still goes wrong</h2>
+    <div class="errs">
+      <div class="err"><h3>Look-alike characters</h3><p>築晨 read as 筑晨, 響叮噹 as 響噹噹. Stylized logo fonts confuse every prompt.</p></div>
+      <div class="err"><h3>Invented text</h3><p>環中加油站 read as 環中力誠加油站: plausible characters that are not printed.</p></div>
+      <div class="err"><h3>Blurry photos</h3><p>COSTCO's year read as 2024. That one error also broke the September Text-to-SQL answer.</p></div>
+      <div class="err"><h3>Unreadable QR codes</h3><p>Only about half of the photos had a decodable QR code; small or blurred codes fail.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Receipt photos are shown with QR codes and barcodes blurred; three parking receipts are hidden because they show a license plate.</p>
+    <p>Accuracy counts a field as correct when it matches the hand label (store: either name contains the other). Category is scored only on 37 receipts where it can be judged objectively.</p>
+  </div>
+</footer>
+
+<script>
+{
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = v => v == null ? "—" : (Math.round(v * 10) / 10).toFixed(1) + "%";
+const F = [["store_ok","Store","store"],["date_ok","Date","date"],["total_ok","Total","total"],["category_ok","Category","category"],["invoice_ok","Invoice no.","invoice"]];
+let D, list = [], cur = 0, filter = "all";
+
+fetch("data.json").then(r => r.json()).then(d => { D = d; boot(); }).catch(() => {
+  document.getElementById("panel").textContent = "Could not load the demo data.";
+});
+
+function boot() {
+  const q = D.qr, tw = D.prompts.tw_einvoice;
+  const figs = [
+    [String(q.n), "hand-labeled test receipts"],
+    [tw.sec + " s", "per receipt, LLM only"],
+    [pct(tw.date_ok.mean), "date accuracy (3-run mean)"],
+    [pct(q.qr_all.category_ok.mean), `category accuracy with QR + LLM, up from ${pct(q.llm_all.category_ok.mean)} (3-run mean)`, 1]
+  ];
+  document.getElementById("figs").innerHTML = figs.map(f => `<div class="fig${f[2] ? " hot" : ""}"><strong>${esc(f[0])}</strong><span>${esc(f[1])}</span></div>`).join("");
+  charts(); nlq(); setList();
+  for (const b of document.querySelectorAll(".filters button")) b.onclick = () => {
+    filter = b.dataset.f;
+    for (const x of document.querySelectorAll(".filters button")) x.setAttribute("aria-pressed", x === b);
+    setList();
+  };
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input,textarea,summary")) return;
+    if (e.key === "ArrowRight") show(cur + 1); if (e.key === "ArrowLeft") show(cur - 1);
+  });
+}
+
+function hasErr(r) { return r.pred && Object.values(r.pred.ok).some(v => v === false); }
+
+function setList() {
+  list = D.receipts.filter(r => filter === "all" || (filter === "qr" ? r.qr : hasErr(r)));
+  const strip = document.getElementById("strip");
+  strip.innerHTML = list.map((r, i) => `<button type="button" class="thumb" data-i="${i}" aria-label="Receipt ${i + 1}: ${esc(r.truth.store || "no store name")}">${r.photo ? `<img src="img/${esc(r.img)}" alt="" loading="lazy">` : `<span class="ph">Photo hidden</span>`}<span class="dot" style="background:${hasErr(r) ? "var(--pink)" : "var(--sky)"}"></span></button>`).join("");
+  for (const t of strip.querySelectorAll(".thumb")) t.onclick = () => show(+t.dataset.i);
+  show(0);
+}
+
+function show(i) {
+  if (!list.length) return;
+  cur = (i + list.length) % list.length;
+  const r = list[cur], p = r.pred;
+  for (const t of document.querySelectorAll(".thumb")) t.classList.toggle("on", +t.dataset.i === cur);
+  document.querySelector(`.thumb[data-i="${cur}"]`)?.scrollIntoView({block: "nearest", inline: "nearest", behavior: "smooth"});
+  document.getElementById("photo").innerHTML = r.photo
+    ? `<img src="img/${esc(r.img)}" alt="Receipt photo from ${esc(r.truth.store || "an unnamed store")}, codes blurred">`
+    : `<p class="none">Photo hidden: this parking receipt shows a license plate.</p>`;
+  const rows = F.map(([k, label, f]) => {
+    const t = r.truth[f], v = p ? p[f] : "", ok = p ? p.ok[k] : null;
+    const mark = ok === true ? `<span class="y">✓</span>` : ok === false ? `<span class="n">✗</span>` : `<span class="s">not scored</span>`;
+    return `<tr><td>${label}</td><td>${esc(t || "—")}</td><td>${esc(v === "" ? "—" : v)}</td><td class="r">${mark}</td></tr>`;
+  }).join("");
+  document.getElementById("panel").innerHTML = `
+    <div class="ptop"><span class="badge${r.qr ? "" : " llm"}">${r.qr ? "Source: QR code + LLM" : "Source: LLM only (QR not readable)"}</span>
+      <div class="nav"><button type="button" id="prev" aria-label="Previous receipt">←</button><span class="s">${cur + 1} / ${list.length}</span><button type="button" id="next" aria-label="Next receipt">→</button></div></div>
+    <div class="tw"><table><thead><tr><th>Field</th><th>Hand label</th><th>System output</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${r.items.length ? `<p class="note">Items decoded from the QR code</p><div class="chips">${r.items.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : ""}
+    <p class="note">${p ? `Processed in ${esc(p.sec)} s. ` : ""}${esc(r.img)}</p>`;
+  document.getElementById("prev").onclick = () => show(cur - 1);
+  document.getElementById("next").onclick = () => show(cur + 1);
+}
+
+function charts() {
+  const P = D.prompts, names = ["basic", "detailed", "tw_einvoice"];
+  const blocks = F.slice(0, 4).map(([k, label]) => `<div class="chart"><h3>${label}</h3>${names.map(n => {
+    const s = P[n][k];
+    if (!s) return `<div class="row"><span>${n}</span><div class="track"></div><span class="v s">not asked</span></div>`;
+    return `<div class="row"><span>${n}</span><div class="track"><div class="bar" style="width:${s.mean}%"></div></div><span class="v">${pct(s.mean)} ±${s.std}</span></div>`;
+  }).join("")}</div>`);
+  const q = D.qr;
+  blocks.push(`<div class="chart"><h3>QR code + LLM, on the ${q.n_readable} receipts with a readable QR</h3>
+    <div class="legend"><span>LLM only</span><span class="pk">QR + LLM</span></div>
+    ${F.map(([k, label]) => { const a = q.llm_readable[k], b = q.qr_readable[k]; if (!a || !b) return "";
+      return `<div class="row"><span>${label}</span><div><div class="track"><div class="bar" style="width:${a.mean}%"></div></div><div class="track" style="margin-top:4px"><div class="bar pk" style="width:${b.mean}%"></div></div></div><span class="v">${pct(a.mean)}<br>${pct(b.mean)}</span></div>`; }).join("")}
+    <p class="note">Store names always come from the LLM, so QR does not change them. Mean of ${q.qr_all.runs} complete run(s).</p></div>`);
+  document.getElementById("charts").innerHTML = blocks.join("");
+}
+
+function nlq() {
+  const n = D.nlq, ok = n.filter(x => x.ok).length;
+  document.getElementById("nlqlead").textContent = `The LLM writes a read-only SQL query for each question; SQL errors are sent back to it to fix. ${ok} of ${n.length} test questions returned the correct answer. Open one to see the generated SQL.`;
+  document.getElementById("qs").innerHTML = n.map(x => `<details><summary><span>${esc(x.q)}</span><b class="${x.ok ? "y" : "n"}">${x.ok ? "Correct" : "Wrong"}</b></summary><pre><code>${esc(x.sql)}</code></pre>${x.ok ? "" : `<p class="note">The query matches September of any year, so a receipt misread as 2024-09 was added in.</p>`}</details>`).join("");
+}
+}
+</script>
+</body>
+</html>
