@@ -1,6 +1,7 @@
 """Streamlit UI. Run: streamlit run app.py"""
 import os
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -10,6 +11,30 @@ import nlq
 from extractor import CATEGORIES, PROMPTS, extract_receipt
 
 st.set_page_config(page_title="Receipt Assistant", layout="wide")
+
+
+def hbar(series: pd.Series, value_title: str = "TWD"):
+    """Horizontal bar chart so long labels (store names) read left to right."""
+    d = series.reset_index()
+    d.columns = ["label", "value"]
+    chart = alt.Chart(d).mark_bar().encode(
+        y=alt.Y("label:N", sort="-x", title=None, axis=alt.Axis(labelLimit=260, labelOverlap=False, labelFontSize=13)),
+        x=alt.X("value:Q", title=value_title),
+        tooltip=["label", alt.Tooltip("value:Q", format=",.0f")],
+    ).properties(height=40 * len(d) + 30)
+    st.altair_chart(chart, use_container_width=True)
+
+
+def month_line(series: pd.Series):
+    d = series.reset_index()
+    d.columns = ["month", "value"]
+    chart = alt.Chart(d).mark_line(point=True).encode(
+        x=alt.X("month:N", title=None, axis=alt.Axis(labelAngle=0)),
+        y=alt.Y("value:Q", title="TWD"),
+        tooltip=["month", alt.Tooltip("value:Q", format=",.0f")],
+    )
+    st.altair_chart(chart, use_container_width=True)
+
 
 # On Streamlit Community Cloud the key comes from the app's Secrets settings
 for _k in ("GEMINI_API_KEY", "GEMINI_MODEL", "APP_PASSWORD"):
@@ -132,11 +157,11 @@ with tab_dash:
         b.metric("Receipts", len(view))
         c.metric("Average per receipt", f"{view['total'].mean():,.0f}")
         st.subheader("Spending by category")
-        st.bar_chart(view.groupby("category")["total"].sum())
+        hbar(view.groupby("category")["total"].sum())
         st.subheader("Top stores")
-        st.bar_chart(view.groupby("store")["total"].sum().sort_values(ascending=False).head(8))
+        hbar(view.groupby("store")["total"].sum().sort_values(ascending=False).head(8))
         st.subheader("Spending by month")
-        st.line_chart(df.groupby("month")["total"].sum())
+        month_line(df.groupby("month")["total"].sum())
         if sel != "All" and st.button("Generate monthly summary and saving tips"):
             with st.spinner("Writing summary..."):
                 try:
@@ -154,6 +179,6 @@ with tab_ask:
             st.dataframe(res)
             if res.shape[1] == 2 and pd.api.types.is_numeric_dtype(res.iloc[:, 1]) \
                     and len(res) > 1:
-                st.bar_chart(res.set_index(res.columns[0]))
+                hbar(res.set_index(res.columns[0]).iloc[:, 0], str(res.columns[1]))
         except Exception as e:
             st.error(str(e))
