@@ -11,7 +11,7 @@ from PIL import Image
 from pydantic import BaseModel
 
 MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
-CATEGORIES = ["餐飲", "交通", "日用品", "購物", "娛樂", "醫療", "其他"]
+CATEGORIES = ["Food", "Transport", "Household", "Shopping", "Entertainment", "Medical", "Other"]
 
 
 class Item(BaseModel):
@@ -60,7 +60,7 @@ PROMPTS["tw_einvoice"] = PROMPTS["detailed"] + (
     "(4) invoice_no is the invoice number printed under the period line, like "
     "FT-89819569 (two letters, a dash, eight digits); empty string if absent; "
     "(5) choose the category from the items bought; convenience-store receipts "
-    "often hold food or drinks, so do not assume 購物; fuel stations are 交通."
+    "often hold food or drinks, so do not assume Shopping; fuel stations are Transport."
 )
 
 _client = None
@@ -118,7 +118,7 @@ def extract_receipt(image_bytes: bytes, mime_type: str = "image/jpeg",
                 model=model, contents=contents, config=config)
             data = Receipt(**json.loads(resp.text)).model_dump()
             if data["category"] not in CATEGORIES:
-                data["category"] = "其他"
+                data["category"] = "Other"
             if qr_data:
                 for k in ("invoice_no", "date", "total"):
                     data[k] = qr_data[k]

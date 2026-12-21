@@ -11,7 +11,7 @@ PROMPT = """You write SQLite queries for an expense database.
 {schema}
 Today is {today}. Dates are stored as YYYY-MM-DD; use strftime for months/years.
 Rules: use strftime('%Y-%m', date) for months; "this month" means the month of today;
-category and store values are Chinese strings; amounts are in the total column.
+category values are English words (Food, Transport, ...); store names are usually Chinese; amounts are in the total column.
 Store names may include a branch or English name, so match them with LIKE '%name%', never =.
 What was bought is in the items table (join items.receipt_id = receipts.id); some receipts have no items.
 Return ONLY one SELECT statement, no explanation, no markdown.

@@ -37,7 +37,7 @@ if not os.environ.get("GEMINI_API_KEY"):
     st.stop()
 
 db.init()
-if db.seed_if_empty():
+if db.seed_if_empty(categories=CATEGORIES):
     st.toast("Loaded demo records from 71 test receipts.")
 
 st.session_state.setdefault("drafts", {})
@@ -145,7 +145,7 @@ with tab_dash:
                     st.error(str(e))
 
 with tab_ask:
-    st.caption("Examples: 這個月餐飲花了多少？ / 哪一家店花最多？ / 單筆最高消費是哪一筆？")
+    st.caption("Examples: How much did I spend on food this month? / Which store did I spend the most at? / What did I buy at 燦坤? (Chinese questions work too.)")
     q = st.text_input("Ask a question")
     if q and st.button("Run"):
         try:

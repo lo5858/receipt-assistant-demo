@@ -9,7 +9,7 @@ DB_PATH = os.environ.get("RECEIPT_DB", "receipts.db")
 SCHEMA_TEXT = """Table receipts(id INTEGER, store TEXT, date TEXT 'YYYY-MM-DD', total REAL,
   currency TEXT, category TEXT, image_name TEXT, invoice_no TEXT)
 Table items(id INTEGER, receipt_id INTEGER -> receipts.id, name TEXT, quantity REAL, price REAL)
-category values: 餐飲, 交通, 日用品, 購物, 娛樂, 醫療, 其他"""
+category values: Food, Transport, Household, Shopping, Entertainment, Medical, Other"""
 
 
 def _conn():
@@ -72,7 +72,7 @@ def query_df(sql: str, readonly: bool = False, params=None) -> pd.DataFrame:
         conn.close()
 
 
-def seed_if_empty(csv_path: str = "data/demo_receipts.csv") -> int:
+def seed_if_empty(csv_path: str = "data/demo_receipts.csv", categories=None) -> int:
     """Fill the database with demo records (and their QR-decoded items) when it has no
     user data yet, so the dashboard and questions work on first launch."""
     import json
@@ -83,8 +83,10 @@ def seed_if_empty(csv_path: str = "data/demo_receipts.csv") -> int:
     with _conn() as c:
         names = {r[0] for r in c.execute("SELECT image_name FROM receipts")}
         n_items = c.execute("SELECT COUNT(*) FROM items").fetchone()[0]
-        if names and (not names <= demo or n_items):
-            return 0  # user data present, or demo already loaded with items
+        cats = {r[0] for r in c.execute("SELECT DISTINCT category FROM receipts")}
+        outdated = not n_items or (categories and not cats <= set(categories))
+        if names and (not names <= demo or not outdated):
+            return 0  # user data present, or the current demo data is already loaded
         c.execute("DELETE FROM items")
         c.execute("DELETE FROM receipts")
     for _, r in df.iterrows():

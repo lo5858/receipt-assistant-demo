@@ -34,7 +34,7 @@ def monthly_summary(month: str) -> str:
         return "No data for this month."
     prompt = (
         "You are a personal finance assistant. Using ONLY the numbers below (currency TWD), "
-        "write in Traditional Chinese: (1) a summary of at most 3 sentences, then "
+        "write in English: (1) a summary of at most 3 sentences, then "
         "(2) exactly 3 practical saving suggestions. Never invent numbers or purchases; "
         "do not guess what was bought.\n" + str(stats))
     resp = get_client().models.generate_content(
