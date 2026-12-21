@@ -73,15 +73,23 @@ def query_df(sql: str, readonly: bool = False, params=None) -> pd.DataFrame:
 
 
 def seed_if_empty(csv_path: str = "data/demo_receipts.csv") -> int:
-    """Fill an empty database with demo records so the dashboard has data on first launch."""
+    """Fill the database with demo records (and their QR-decoded items) when it has no
+    user data yet, so the dashboard and questions work on first launch."""
+    import json
     if not os.path.exists(csv_path):
         return 0
-    with _conn() as c:
-        if c.execute("SELECT COUNT(*) FROM receipts").fetchone()[0]:
-            return 0
     df = pd.read_csv(csv_path, dtype=str).fillna("")
+    demo = set(df["image_name"])
+    with _conn() as c:
+        names = {r[0] for r in c.execute("SELECT image_name FROM receipts")}
+        n_items = c.execute("SELECT COUNT(*) FROM items").fetchone()[0]
+        if names and (not names <= demo or n_items):
+            return 0  # user data present, or demo already loaded with items
+        c.execute("DELETE FROM items")
+        c.execute("DELETE FROM receipts")
     for _, r in df.iterrows():
+        items = json.loads(r["items"]) if r.get("items") else []
         insert_receipt({"store": r["store"], "date": r["date"], "total": float(r["total"] or 0),
                         "currency": r["currency"], "category": r["category"],
-                        "invoice_no": r["invoice_no"], "items": []}, r["image_name"])
+                        "invoice_no": r["invoice_no"], "items": items}, r["image_name"])
     return len(df)
